@@ -1,1 +1,1503 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="description" content="Fluid Host for Win32"/><title>Loop Component</title><script defer="defer" src="./static/js/main.d51c2052.js"></script><link href="./static/css/main.c47195de.css" rel="stylesheet"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="animatedSplashScreen" hidden></div><div id="fluidElement"></div></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Know Your Biology - Phenotype Discovery</title>
+    
+    <style>
+        /* ===================================================================
+           CANVAS DEPLOYMENT INSTRUCTIONS:
+           
+           1. Select ALL of this file (Ctrl+A or Cmd+A)
+           2. Copy (Ctrl+C or Cmd+C)
+           3. In Canvas: Pages → + Page → Give it a title
+           4. Click "HTML Editor" (top right of editor)
+           5. Paste this entire code
+           6. Click "HTML Editor" again to return to visual
+           7. Save & Publish
+           8. Add to your Module
+           
+           That's it! The app will work immediately.
+        =================================================================== */
+        
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Welcome Section */
+        .welcome-content h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        
+        .welcome-content p {
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+        
+        .info-box {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 4px;
+        }
+        
+        .info-box.warning {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+        
+        .info-box.success {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+        
+        .info-box h3 {
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+        
+        /* Question Styles */
+        .question-group {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .question-group h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+        }
+        
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+            color: #2d3748;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 10px;
+            font-size: 0.9em;
+        }
+        
+        /* Radio Button Styles */
+        .radio-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .radio-option {
+            flex: 1;
+            min-width: 60px;
+        }
+        
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+        
+        .radio-option label {
+            display: block;
+            padding: 12px 8px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-weight: 500;
+        }
+        
+        .radio-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .radio-option label:hover {
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+        
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.85em;
+            color: #718096;
+        }
+        
+        /* Checkbox Styles */
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-option:hover {
+            border-color: #667eea;
+        }
+        
+        .checkbox-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        
+        .checkbox-option.checked {
+            background: #edf2f7;
+            border-color: #667eea;
+        }
+        
+        /* Button Styles */
+        .button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .button:active {
+            transform: translateY(0);
+        }
+        
+        .button-secondary {
+            background: #718096;
+        }
+        
+        .button-secondary:hover {
+            background: #4a5568;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .button-full {
+            width: 100%;
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #718096;
+            font-weight: 500;
+        }
+        
+        /* Results Section */
+        .results-container {
+            padding: 30px;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .phenotype-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 3px solid #667eea;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .phenotype-title {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .phenotype-icon {
+            font-size: 1.5em;
+        }
+        
+        .score-bar-container {
+            margin: 20px 0;
+        }
+        
+        .score-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .score-bar {
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .interpretation {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        
+        .interpretation h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .strengths-vulnerabilities {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .strength-box, .vulnerability-box {
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .strength-box {
+            background: #f0fff4;
+            border: 2px solid #48bb78;
+        }
+        
+        .vulnerability-box {
+            background: #fff5f5;
+            border: 2px solid #f56565;
+        }
+        
+        .strength-box h4 {
+            color: #22543d;
+            margin-bottom: 10px;
+        }
+        
+        .vulnerability-box h4 {
+            color: #742a2a;
+            margin-bottom: 10px;
+        }
+        
+        .strength-box ul, .vulnerability-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .strength-box li::before {
+            content: "✓ ";
+            color: #48bb78;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .vulnerability-box li::before {
+            content: "⚠ ";
+            color: #f56565;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        /* Data Management */
+        .data-controls {
+            margin-top: 30px;
+            padding: 20px;
+            background: #edf2f7;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .data-controls p {
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+        
+        /* Mobile Responsiveness */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 25px 20px;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+            }
+            
+            .radio-option {
+                min-width: 100%;
+            }
+            
+            .strengths-vulnerabilities {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .button {
+                width: 100%;
+            }
+        }
+        
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .app-container {
+                box-shadow: none;
+            }
+            
+            .button, .data-controls {
+                display: none;
+            }
+            
+            .section {
+                display: block !important;
+            }
+            
+            #welcome, #assessment {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🧬 Know Your Biology</h1>
+            <p>Discover Your Phenotype - Understanding Individual Differences in Stress Response</p>
+        </div>
+        
+        <div class="content">
+            <!-- WELCOME SECTION -->
+            <div id="welcome" class="section active">
+                <div class="welcome-content">
+                    <h2>Welcome to Phenotype Discovery</h2>
+                    
+                    <p>This assessment helps you understand your biological "susceptibility profile" - how your nervous system responds to environmental stress and support. Understanding your phenotype is the foundation for building a personalized BioBond protocol that protects your capacity for ethical reasoning.</p>
+                    
+                    <div class="info-box">
+                        <h3>🌸 The Philosophical Premise</h3>
+                        <p><strong>"Ought implies Can."</strong> You cannot effectively reason ethically if your biological substrate is dysregulated. To be a moral agent, you must first be a functioning biological organism.</p>
+                    </div>
+                    
+                    <h3 style="color: #667eea; margin: 30px 0 15px;">What You'll Discover</h3>
+                    
+                    <p><strong>Environmental Sensitivity (Orchid ↔ Dandelion):</strong> How responsive is your nervous system to environmental input? Orchids are highly sensitive - they wither quickly in toxic environments but bloom spectacularly in nurturing ones. Dandelions are more robust but less responsive to positive support.</p>
+                    
+                    <p><strong>Stress Response Style (Warrior ↔ Worrier):</strong> How does your brain perform under pressure? Warriors maintain function under stress but may miss nuance. Worriers excel at complex analysis when calm but can freeze under pressure.</p>
+                    
+                    <p><strong>Developmental Context:</strong> Your current resilience reflects your life history. Early adversity shapes your stress response system - this is "biological embedding," not personal weakness.</p>
+                    
+                    <div class="info-box warning">
+                        <h3>⚠️ CRITICAL: This Is About Matching, Not Ranking</h3>
+                        <p><strong>No phenotype is superior or inferior.</strong> All phenotypes are adaptive strategies that work in different contexts. An orchid isn't "weak" - they need different environments. A dandelion isn't "insensitive" - they have different strengths.</p>
+                        <p>The goal is understanding what YOU need to thrive, not changing who you are.</p>
+                    </div>
+                    
+                    <h3 style="color: #667eea; margin: 30px 0 15px;">Privacy & Data</h3>
+                    
+                    <p>✓ All data stored in YOUR browser only (localStorage)<br>
+                    ✓ Nothing sent to Canvas or any server<br>
+                    ✓ You control your data - delete anytime<br>
+                    ✓ Download your report to keep</p>
+                    
+                    <h3 style="color: #667eea; margin: 30px 0 15px;">Time Required</h3>
+                    <p>10-15 minutes for complete assessment</p>
+                    
+                    <div class="button-group">
+                        <button class="button button-full" onclick="startAssessment()">Begin Assessment</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ASSESSMENT SECTION -->
+            <div id="assessment" class="section">
+                <div class="progress-text">Question <span id="current-q">1</span> of 13</div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                
+                <!-- Section 1: Environmental Sensitivity -->
+                <div class="question-group" id="section-sensitivity">
+                    <h3>Part 1: Environmental Sensitivity (6 questions)</h3>
+                    <p style="margin-bottom: 20px; color: #4a5568;">Rate how much each statement describes you:</p>
+                    
+                    <div class="question" data-q="1">
+                        <div class="question-text">
+                            <span class="question-number">1</span>
+                            Loud noises, bright lights, or chaotic environments drain my energy rapidly
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q1-1" name="q1" value="1">
+                                <label for="q1-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q1-2" name="q1" value="2">
+                                <label for="q1-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q1-3" name="q1" value="3">
+                                <label for="q1-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q1-4" name="q1" value="4">
+                                <label for="q1-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q1-5" name="q1" value="5">
+                                <label for="q1-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="2">
+                        <div class="question-text">
+                            <span class="question-number">2</span>
+                            When I receive an ambiguous message from authority ("We need to talk"), my physical reaction is immediate and intense
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q2-1" name="q2" value="1">
+                                <label for="q2-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q2-2" name="q2" value="2">
+                                <label for="q2-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q2-3" name="q2" value="3">
+                                <label for="q2-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q2-4" name="q2" value="4">
+                                <label for="q2-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q2-5" name="q2" value="5">
+                                <label for="q2-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="3">
+                        <div class="question-text">
+                            <span class="question-number">3</span>
+                            I feel "infected" by the moods of others - if a friend is sad, I physically feel heavy
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q3-1" name="q3" value="1">
+                                <label for="q3-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q3-2" name="q3" value="2">
+                                <label for="q3-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q3-3" name="q3" value="3">
+                                <label for="q3-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q3-4" name="q3" value="4">
+                                <label for="q3-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q3-5" name="q3" value="5">
+                                <label for="q3-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="4">
+                        <div class="question-text">
+                            <span class="question-number">4</span>
+                            I perform exceptionally well when I feel safe and supported, but my performance collapses disproportionately when I feel observed or judged
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q4-1" name="q4" value="1">
+                                <label for="q4-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q4-2" name="q4" value="2">
+                                <label for="q4-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q4-3" name="q4" value="3">
+                                <label for="q4-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q4-4" name="q4" value="4">
+                                <label for="q4-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q4-5" name="q4" value="5">
+                                <label for="q4-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="5">
+                        <div class="question-text">
+                            <span class="question-number">5</span>
+                            I notice subtle details in my environment that others seem to miss (changes in temperature, lighting, tension in a room)
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q5-1" name="q5" value="1">
+                                <label for="q5-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q5-2" name="q5" value="2">
+                                <label for="q5-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q5-3" name="q5" value="3">
+                                <label for="q5-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q5-4" name="q5" value="4">
+                                <label for="q5-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q5-5" name="q5" value="5">
+                                <label for="q5-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="6">
+                        <div class="question-text">
+                            <span class="question-number">6</span>
+                            After a stressful event, it takes me significantly longer than others to feel normal again
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q6-1" name="q6" value="1">
+                                <label for="q6-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q6-2" name="q6" value="2">
+                                <label for="q6-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q6-3" name="q6" value="3">
+                                <label for="q6-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q6-4" name="q6" value="4">
+                                <label for="q6-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q6-5" name="q6" value="5">
+                                <label for="q6-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Section 2: Stress Response Style -->
+                <div class="question-group" id="section-stress" style="display: none;">
+                    <h3>Part 2: Stress Response Style (4 questions)</h3>
+                    <p style="margin-bottom: 20px; color: #4a5568;">How do you respond under pressure?</p>
+                    
+                    <div class="question" data-q="7">
+                        <div class="question-text">
+                            <span class="question-number">7</span>
+                            I perform BETTER when there's a deadline or crisis than when things are calm
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q7-1" name="q7" value="1">
+                                <label for="q7-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q7-2" name="q7" value="2">
+                                <label for="q7-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q7-3" name="q7" value="3">
+                                <label for="q7-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q7-4" name="q7" value="4">
+                                <label for="q7-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q7-5" name="q7" value="5">
+                                <label for="q7-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="8">
+                        <div class="question-text">
+                            <span class="question-number">8</span>
+                            I get restless and unfocused when things are too predictable or routine
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q8-1" name="q8" value="1">
+                                <label for="q8-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q8-2" name="q8" value="2">
+                                <label for="q8-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q8-3" name="q8" value="3">
+                                <label for="q8-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q8-4" name="q8" value="4">
+                                <label for="q8-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q8-5" name="q8" value="5">
+                                <label for="q8-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="9">
+                        <div class="question-text">
+                            <span class="question-number">9</span>
+                            When stressed, I freeze and overthink rather than take action
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q9-1" name="q9" value="1">
+                                <label for="q9-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q9-2" name="q9" value="2">
+                                <label for="q9-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q9-3" name="q9" value="3">
+                                <label for="q9-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q9-4" name="q9" value="4">
+                                <label for="q9-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q9-5" name="q9" value="5">
+                                <label for="q9-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="10">
+                        <div class="question-text">
+                            <span class="question-number">10</span>
+                            I excel at complex analysis and long-term planning when I have time to think things through carefully
+                        </div>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q10-1" name="q10" value="1">
+                                <label for="q10-1">1</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q10-2" name="q10" value="2">
+                                <label for="q10-2">2</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q10-3" name="q10" value="3">
+                                <label for="q10-3">3</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q10-4" name="q10" value="4">
+                                <label for="q10-4">4</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q10-5" name="q10" value="5">
+                                <label for="q10-5">5</label>
+                            </div>
+                        </div>
+                        <div class="scale-labels">
+                            <span>Strongly Disagree</span>
+                            <span>Strongly Agree</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Section 3: Developmental Context -->
+                <div class="question-group" id="section-developmental" style="display: none;">
+                    <h3>Part 3: Developmental Context (3 questions)</h3>
+                    <p style="margin-bottom: 20px; color: #4a5568;">Your life history shapes your current stress response. This is biological embedding - NOT your fault.</p>
+                    
+                    <div class="info-box" style="margin-bottom: 25px;">
+                        <p><strong>Privacy Note:</strong> These questions are about early life experiences. Your responses are stored ONLY in your browser and never shared. Check any that apply.</p>
+                    </div>
+                    
+                    <div class="question" data-q="11">
+                        <div class="question-text">
+                            <span class="question-number">11</span>
+                            Before age 18, I experienced frequent household stress (financial insecurity, family conflict, or instability)
+                        </div>
+                        <div class="checkbox-group">
+                            <div class="checkbox-option" onclick="toggleCheckbox('q11')">
+                                <input type="checkbox" id="q11" name="q11">
+                                <label for="q11">This describes my experience</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="12">
+                        <div class="question-text">
+                            <span class="question-number">12</span>
+                            Before age 18, I often felt unsafe or lacked consistent caregiver support
+                        </div>
+                        <div class="checkbox-group">
+                            <div class="checkbox-option" onclick="toggleCheckbox('q12')">
+                                <input type="checkbox" id="q12" name="q12">
+                                <label for="q12">This describes my experience</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question" data-q="13">
+                        <div class="question-text">
+                            <span class="question-number">13</span>
+                            Before age 18, I experienced discrimination, bullying, or ongoing adversity
+                        </div>
+                        <div class="checkbox-group">
+                            <div class="checkbox-option" onclick="toggleCheckbox('q13')">
+                                <input type="checkbox" id="q13" name="q13">
+                                <label for="q13">This describes my experience</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="button button-secondary" id="back-btn" onclick="previousSection()" style="display: none;">← Back</button>
+                    <button class="button" id="next-btn" onclick="nextSection()">Continue →</button>
+                    <button class="button" id="calculate-btn" onclick="calculateResults()" style="display: none;">See My Results</button>
+                </div>
+            </div>
+            
+            <!-- RESULTS SECTION -->
+            <div id="results" class="section">
+                <h2 style="color: #667eea; margin-bottom: 20px;">Your Phenotype Profile</h2>
+                
+                <div id="results-content">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+                
+                <div class="info-box warning">
+                    <h3>⚠️ CRITICAL: How to Use This Information Ethically</h3>
+                    <p><strong>✓ GOOD USES:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Understanding what environments you'll thrive in</li>
+                        <li>Recognizing when you need support (not weakness!)</li>
+                        <li>Making informed career choices</li>
+                        <li>Advocating for accommodations you need</li>
+                        <li>Organizing with others for better conditions</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>✗ BAD USES:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li>Accepting exploitation ("I'm resilient, I can take it")</li>
+                        <li>Blaming yourself for system failures</li>
+                        <li>Letting employers underpay you</li>
+                        <li>Using "resilience" to endure harmful conditions longer</li>
+                    </ul>
+                    <p style="margin-top: 15px; font-weight: bold;">BioBond is for AGENCY (building power to change systems), not COMPLIANCE (enduring exploitation).</p>
+                </div>
+                
+                <div class="button-group">
+                    <button class="button" onclick="downloadReport()">📥 Download Report (PDF)</button>
+                    <button class="button button-secondary" onclick="restartAssessment()">↻ Retake Assessment</button>
+                </div>
+                
+                <div class="data-controls">
+                    <p><strong>Data Privacy:</strong> Your assessment data is stored in your browser only. No servers, no tracking.</p>
+                    <button class="button button-secondary" onclick="clearData()">🗑️ Clear My Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        // ===================================================================
+        // PHENOTYPE DISCOVERY APP - JAVASCRIPT
+        // ===================================================================
+        
+        // State Management
+        let currentSection = 0;
+        const sections = ['section-sensitivity', 'section-stress', 'section-developmental'];
+        let responses = {};
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedData();
+            updateProgress();
+        });
+        
+        // Start assessment
+        function startAssessment() {
+            showSection('assessment');
+            currentSection = 0;
+            showQuestionSection(currentSection);
+            updateProgress();
+        }
+        
+        // Show/hide sections
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+        
+        function showQuestionSection(index) {
+            sections.forEach((id, i) => {
+                const section = document.getElementById(id);
+                if (section) {
+                    section.style.display = i === index ? 'block' : 'none';
+                }
+            });
+            
+            // Update buttons
+            document.getElementById('back-btn').style.display = index > 0 ? 'inline-block' : 'none';
+            document.getElementById('next-btn').style.display = index < sections.length - 1 ? 'inline-block' : 'none';
+            document.getElementById('calculate-btn').style.display = index === sections.length - 1 ? 'inline-block' : 'none';
+        }
+        
+        // Navigation
+        function nextSection() {
+            if (validateCurrentSection()) {
+                currentSection++;
+                showQuestionSection(currentSection);
+                updateProgress();
+                saveData();
+                window.scrollTo(0, 0);
+            } else {
+                alert('Please answer all questions in this section before continuing.');
+            }
+        }
+        
+        function previousSection() {
+            currentSection--;
+            showQuestionSection(currentSection);
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+        
+        // Validation
+        function validateCurrentSection() {
+            const currentSectionId = sections[currentSection];
+            const section = document.getElementById(currentSectionId);
+            
+            if (currentSection === 0 || currentSection === 1) {
+                // Radio button sections - check all questions answered
+                const questions = section.querySelectorAll('.question');
+                for (let question of questions) {
+                    const radios = question.querySelectorAll('input[type="radio"]');
+                    const answered = Array.from(radios).some(r => r.checked);
+                    if (!answered) return false;
+                }
+            }
+            // Checkbox section (developmental) doesn't require answers
+            return true;
+        }
+        
+        // Progress bar
+        function updateProgress() {
+            const totalQuestions = 13;
+            const answeredQuestions = Object.keys(responses).filter(key => 
+                key.startsWith('q') && responses[key] !== null
+            ).length;
+            
+            const currentQ = (currentSection * 6) + 1; // Approximate current question
+            document.getElementById('current-q').textContent = Math.min(currentQ, totalQuestions);
+            
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+        }
+        
+        // Checkbox toggle with visual feedback
+        function toggleCheckbox(id) {
+            const checkbox = document.getElementById(id);
+            const container = checkbox.closest('.checkbox-option');
+            checkbox.checked = !checkbox.checked;
+            if (checkbox.checked) {
+                container.classList.add('checked');
+            } else {
+                container.classList.remove('checked');
+            }
+        }
+        
+        // Calculate results
+        function calculateResults() {
+            if (!validateCurrentSection()) {
+                alert('Please complete all required questions.');
+                return;
+            }
+            
+            // Gather all responses
+            gatherResponses();
+            
+            // Calculate scores
+            const sensitivity = calculateSensitivity();
+            const stressStyle = calculateStressStyle();
+            const developmental = calculateDevelopmental();
+            
+            // Generate and display results
+            displayResults(sensitivity, stressStyle, developmental);
+            
+            // Save results
+            const results = { sensitivity, stressStyle, developmental, timestamp: new Date().toISOString() };
+            localStorage.setItem('biobond_results', JSON.stringify(results));
+            
+            // Show results section
+            showSection('results');
+            window.scrollTo(0, 0);
+        }
+        
+        function gatherResponses() {
+            // Sensitivity questions (1-6)
+            for (let i = 1; i <= 6; i++) {
+                const radio = document.querySelector(`input[name="q${i}"]:checked`);
+                responses[`q${i}`] = radio ? parseInt(radio.value) : null;
+            }
+            
+            // Stress style questions (7-10)
+            for (let i = 7; i <= 10; i++) {
+                const radio = document.querySelector(`input[name="q${i}"]:checked`);
+                responses[`q${i}`] = radio ? parseInt(radio.value) : null;
+            }
+            
+            // Developmental questions (11-13)
+            for (let i = 11; i <= 13; i++) {
+                const checkbox = document.getElementById(`q${i}`);
+                responses[`q${i}`] = checkbox ? checkbox.checked : false;
+            }
+        }
+        
+        function calculateSensitivity() {
+            const sum = (responses.q1 || 0) + (responses.q2 || 0) + (responses.q3 || 0) + 
+                       (responses.q4 || 0) + (responses.q5 || 0) + (responses.q6 || 0);
+            const avg = sum / 6;
+            
+            let category, percentage, description, icon;
+            
+            if (avg >= 4.5) {
+                category = 'Strong Orchid';
+                percentage = 90;
+                icon = '🌸🌸🌸';
+                description = 'You have very high environmental sensitivity. Your nervous system is highly responsive to both positive and negative environmental input.';
+            } else if (avg >= 3.5) {
+                category = 'Orchid-Leaning Tulip';
+                percentage = 75;
+                icon = '🌸🌷';
+                description = 'You have elevated environmental sensitivity. You respond more strongly than average to environmental factors.';
+            } else if (avg >= 2.5) {
+                category = 'Balanced Tulip';
+                percentage = 50;
+                icon = '🌷';
+                description = 'You have moderate environmental sensitivity. You respond in fairly typical ways to environmental stress and support.';
+            } else if (avg >= 1.5) {
+                category = 'Dandelion-Leaning Tulip';
+                percentage = 25;
+                icon = '🌼🌷';
+                description = 'You have lower environmental sensitivity. You are somewhat more robust to environmental variations.';
+            } else {
+                category = 'Strong Dandelion';
+                percentage = 10;
+                icon = '🌼🌼🌼';
+                description = 'You have low environmental sensitivity. Your nervous system is quite robust and less reactive to environmental input.';
+            }
+            
+            return { category, percentage, description, icon, score: avg };
+        }
+        
+        function calculateStressStyle() {
+            // Warrior questions: 7, 8 (higher = more warrior)
+            // Worrier questions: 9, 10 (higher = more worrier)
+            const warrior = ((responses.q7 || 0) + (responses.q8 || 0)) / 2;
+            const worrier = ((responses.q9 || 0) + (responses.q10 || 0)) / 2;
+            
+            const diff = warrior - worrier;
+            let category, percentage, description, icon;
+            
+            if (diff > 2) {
+                category = 'Strong Warrior';
+                percentage = 85;
+                icon = '🛡️⚔️';
+                description = 'You perform well under pressure and may even seek out high-stress situations. You need regular decompression to access your best thinking.';
+            } else if (diff > 0.5) {
+                category = 'Warrior-Leaning';
+                percentage = 65;
+                icon = '🛡️';
+                description = 'You maintain reasonable function under stress but also benefit from calm periods for reflection.';
+            } else if (diff >= -0.5) {
+                category = 'Balanced';
+                percentage = 50;
+                icon = '⚖️';
+                description = 'You have a balanced stress response, performing adequately in both high-pressure and calm situations.';
+            } else if (diff >= -2) {
+                category = 'Worrier-Leaning';
+                percentage = 35;
+                icon = '🔍';
+                description = 'You excel at complex analysis when calm but may struggle with rapid decision-making under pressure.';
+            } else {
+                category = 'Strong Worrier';
+                percentage = 15;
+                icon = '🔍📚';
+                description = 'You excel at deep, careful analysis when given time and calm. You need stable environments to access your superior cognitive capacity.';
+            }
+            
+            return { category, percentage, description, icon, warrior, worrier };
+        }
+        
+        function calculateDevelopmental() {
+            const count = (responses.q11 ? 1 : 0) + (responses.q12 ? 1 : 0) + (responses.q13 ? 1 : 0);
+            
+            let category, description;
+            
+            if (count === 0) {
+                category = 'Lower Baseline Stress';
+                description = 'Your developmental history suggests a relatively stable stress response system. You start from a lower baseline, making current stressors more manageable.';
+            } else if (count === 1) {
+                category = 'Moderate Baseline Stress';
+                description = 'Your developmental history has created some elevation in baseline stress. You need consistent BioBond support - not because you\'re damaged, but because your biology starts from a different baseline.';
+            } else {
+                category = 'Elevated Baseline Stress';
+                description = 'Your developmental history has significantly shaped your stress response system through biological embedding. You need intensive BioBond support - this reflects your history, not any personal weakness.';
+            }
+            
+            return { category, description, count };
+        }
+        
+        function displayResults(sensitivity, stressStyle, developmental) {
+            const resultsDiv = document.getElementById('results-content');
+            
+            const html = `
+                <div class="results-container">
+                    <div class="phenotype-card">
+                        <div class="phenotype-title">
+                            <span class="phenotype-icon">${sensitivity.icon}</span>
+                            <span>${sensitivity.category}</span>
+                        </div>
+                        <div class="score-bar-container">
+                            <div class="score-label">
+                                <span>Environmental Sensitivity</span>
+                                <span>${sensitivity.percentage}%</span>
+                            </div>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${sensitivity.percentage}%">
+                                    ${sensitivity.percentage}%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="interpretation">
+                            <h4>What This Means</h4>
+                            <p>${sensitivity.description}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="phenotype-card">
+                        <div class="phenotype-title">
+                            <span class="phenotype-icon">${stressStyle.icon}</span>
+                            <span>${stressStyle.category}</span>
+                        </div>
+                        <div class="score-bar-container">
+                            <div class="score-label">
+                                <span>Stress Response Style</span>
+                                <span>${stressStyle.percentage}%</span>
+                            </div>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${stressStyle.percentage}%">
+                                    ${stressStyle.percentage}%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="interpretation">
+                            <h4>What This Means</h4>
+                            <p>${stressStyle.description}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="phenotype-card">
+                        <div class="phenotype-title">
+                            <span class="phenotype-icon">📊</span>
+                            <span>${developmental.category}</span>
+                        </div>
+                        <div class="interpretation">
+                            <h4>Developmental Context</h4>
+                            <p>${developmental.description}</p>
+                            <p style="margin-top: 10px; font-style: italic;">Early life factors: ${developmental.count} identified</p>
+                        </div>
+                    </div>
+                </div>
+                
+                ${generateStrengthsVulnerabilities(sensitivity, stressStyle, developmental)}
+                ${generateRecommendations(sensitivity, stressStyle, developmental)}
+            `;
+            
+            resultsDiv.innerHTML = html;
+            
+            // Animate score bars
+            setTimeout(() => {
+                document.querySelectorAll('.score-fill').forEach(bar => {
+                    bar.style.width = bar.style.width; // Trigger animation
+                });
+            }, 100);
+        }
+        
+        function generateStrengthsVulnerabilities(sensitivity, stressStyle, developmental) {
+            const isOrchid = sensitivity.percentage > 60;
+            const isWarrior = stressStyle.percentage > 60;
+            const isWorrier = stressStyle.percentage < 40;
+            const highACEs = developmental.count >= 2;
+            
+            let strengths = [];
+            let vulnerabilities = [];
+            
+            // Sensitivity-based
+            if (isOrchid) {
+                strengths.push('Exceptional empathy and care');
+                strengths.push('Deep processing of context');
+                strengths.push('Strong values/moral compass');
+                vulnerabilities.push('Rapid moral injury in toxic environments');
+                vulnerabilities.push('Need for high-quality support');
+                vulnerabilities.push('Environmental overstimulation');
+            } else {
+                strengths.push('Consistent performance across contexts');
+                strengths.push('Resilience to environmental variation');
+                strengths.push('Lower reactivity to stressors');
+                vulnerabilities.push('Silent accumulation of harm');
+                vulnerabilities.push('May miss subtle social cues');
+                vulnerabilities.push('Risk of late-stage collapse');
+            }
+            
+            // Stress style-based
+            if (isWarrior) {
+                strengths.push('Good crisis performance');
+                strengths.push('Quick decision-making under pressure');
+                vulnerabilities.push('Need regular decompression');
+                vulnerabilities.push('May bypass nuance when stressed');
+            } else if (isWorrier) {
+                strengths.push('Excellent deep analysis when calm');
+                strengths.push('Superior long-term planning');
+                vulnerabilities.push('Anxiety/freeze under high pressure');
+                vulnerabilities.push('Need stable, predictable environment');
+            }
+            
+            // Developmental context
+            if (highACEs) {
+                vulnerabilities.push('Elevated baseline stress from early experiences');
+                vulnerabilities.push('Faster depletion under current stress');
+            }
+            
+            return `
+                <div class="strengths-vulnerabilities">
+                    <div class="strength-box">
+                        <h4>Your Strengths</h4>
+                        <ul>
+                            ${strengths.map(s => `<li>${s}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="vulnerability-box">
+                        <h4>Your Vulnerabilities</h4>
+                        <ul>
+                            ${vulnerabilities.map(v => `<li>${v}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function generateRecommendations(sensitivity, stressStyle, developmental) {
+            const isOrchid = sensitivity.percentage > 60;
+            const isWarrior = stressStyle.percentage > 60;
+            const isWorrier = stressStyle.percentage < 40;
+            const highACEs = developmental.count >= 2;
+            
+            let recommendations = [];
+            
+            if (isOrchid) {
+                recommendations.push('<strong>Environmental Matching:</strong> Seek metabolic institutions with psychological safety, values alignment, and adequate support. Exit toxic environments early - this is protective, not failure.');
+                recommendations.push('<strong>Sensory Gating:</strong> Strictly limit news/social media, use noise-canceling headphones, schedule recovery time after high-stimulus events.');
+            } else {
+                recommendations.push('<strong>Silent Damage Monitoring:</strong> Get quarterly biomarker checks (hair cortisol, GrimAge) even if you feel fine. Your resilience can mask accumulating harm.');
+                recommendations.push('<strong>Empathy Practice:</strong> Actively develop awareness of others\' distress. Your stability is a strength, but don\'t let it blind you to harm.');
+            }
+            
+            if (isWarrior) {
+                recommendations.push('<strong>Mandatory Decompression:</strong> Schedule regular breaks and calm periods. You perform under stress but need recovery to access deep thinking.');
+            } else if (isWorrier) {
+                recommendations.push('<strong>Stability & Predictability:</strong> Seek roles with clear expectations and stable schedules. Your analytical strength requires calm to activate.');
+            }
+            
+            if (highACEs) {
+                recommendations.push('<strong>Intensive BioBond:</strong> You need more support than average - not because you\'re weak, but because you start from an elevated baseline. Prioritize sleep, exercise, and social support.');
+            }
+            
+            recommendations.push('<strong>Next Step:</strong> Use your phenotype profile to build your personalized BioBond Protocol in the next app.');
+            
+            return `
+                <div class="info-box success">
+                    <h3>✓ Recommendations for Your Phenotype</h3>
+                    ${recommendations.map(r => `<p>${r}</p>`).join('')}
+                </div>
+            `;
+        }
+        
+        // Data management
+        function saveData() {
+            gatherResponses();
+            localStorage.setItem('biobond_assessment', JSON.stringify({
+                responses,
+                currentSection,
+                timestamp: new Date().toISOString()
+            }));
+        }
+        
+        function loadSavedData() {
+            const saved = localStorage.getItem('biobond_assessment');
+            if (saved) {
+                const data = JSON.parse(saved);
+                responses = data.responses;
+                // Restore form values
+                Object.keys(responses).forEach(key => {
+                    if (key.startsWith('q')) {
+                        const num = key.substring(1);
+                        if (responses[key] === true || responses[key] === false) {
+                            // Checkbox
+                            const checkbox = document.getElementById(key);
+                            if (checkbox) {
+                                checkbox.checked = responses[key];
+                                if (responses[key]) {
+                                    checkbox.closest('.checkbox-option').classList.add('checked');
+                                }
+                            }
+                        } else {
+                            // Radio button
+                            const radio = document.querySelector(`input[name="${key}"][value="${responses[key]}"]`);
+                            if (radio) radio.checked = true;
+                        }
+                    }
+                });
+            }
+        }
+        
+        function clearData() {
+            if (confirm('Delete all your assessment data? This cannot be undone.')) {
+                localStorage.removeItem('biobond_assessment');
+                localStorage.removeItem('biobond_results');
+                responses = {};
+                alert('Data cleared. Refresh the page to start fresh.');
+                location.reload();
+            }
+        }
+        
+        function restartAssessment() {
+            if (confirm('Retake the assessment? Your current results will be saved.')) {
+                responses = {};
+                currentSection = 0;
+                document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+                document.querySelectorAll('input[type="checkbox"]').forEach(c => {
+                    c.checked = false;
+                    c.closest('.checkbox-option').classList.remove('checked');
+                });
+                startAssessment();
+            }
+        }
+        
+        // PDF Download
+        function downloadReport() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
